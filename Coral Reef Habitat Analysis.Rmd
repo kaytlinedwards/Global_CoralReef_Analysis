@@ -117,3 +117,61 @@ Export.image.toDrive({
 });
 
 ```
+
+
+## Results: Research Station Rankings
+```{r research-station-rankings, echo=FALSE, message=FALSE, warning=FALSE}
+library(dplyr)
+library(gt)
+
+# Import coral/algae area results
+coral_area <- read.csv("data/Coral_Algae_Area_800m_Buffers.csv")
+
+# Format station names and calculate rankings
+coral_ranked <- coral_area %>%
+  mutate(
+    station = recode(station,
+      "HeronIsland" = "Heron Island",
+      "HamiltonIsland" = "Hamilton Island",
+      "LizardIsland" = "Lizard Island",
+      "DaydreamIsland" = "Daydream Island",
+      "OrpheusIsland" = "Orpheus Island",
+      "CarrieBowCay" = "Carrie Bow Cay",
+      "OneTreeIsland" = "One Tree Island",
+      "MoretonBayNorthStradbrokeIsland" = "Moreton Bay – North Stradbroke Island",
+      "CoralBay" = "Coral Bay",
+      "KimberlyDampierPeninsula" = "Kimberley – Dampier Peninsula"
+    ),
+    area_m2 = sum,
+    area_km2 = sum / 1000000
+  ) %>%
+  arrange(desc(area_m2)) %>%
+  mutate(rank = min_rank(desc(area_m2))) %>%
+  select(rank, station, area_m2, area_km2)
+
+# Create formatted results table
+coral_table <- coral_ranked %>%
+  gt() %>%
+  tab_header(
+    title = "Research Stations Ranked by Coral/Algae Area",
+    subtitle = "800 m snorkel buffer (Allen Coral Atlas v2.0, 5 m resolution)"
+  ) %>%
+  cols_label(
+    rank = "Rank",
+    station = "Research Station",
+    area_m2 = "Coral/Algae Area (m²)",
+    area_km2 = "Coral/Algae Area (km²)"
+  ) %>%
+  fmt_number(columns = area_m2, decimals = 1) %>%
+  fmt_number(columns = area_km2, decimals = 4) %>%
+  cols_align(align = "center", columns = rank) %>%
+  tab_options(
+    table.font.size = px(14),
+    heading.title.font.size = px(22),
+    heading.subtitle.font.size = px(14),
+    table.width = pct(100),
+    data_row.padding = px(8)
+  )
+
+coral_table
+```
